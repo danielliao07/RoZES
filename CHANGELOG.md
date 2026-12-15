@@ -2,6 +2,16 @@
 
 All notable changes to RoZES will be documented in this file.
 
+## [0.0.4] - 2026-12-15
+
+### Added
+- Setting `rozes.style.rules` supports custom style rules (label regex, input/output counts, display label, color, shape). The style rules update live after saving.
+- Command `RoZES: Edit Style Rules` opens an editor window, with a live check for invalid regexes. Rules with invalid regex are skipped.
+
+### Changed
+- Deleting a row in the style rules editor applies immediately without clicking Save.
+- The "Unrecognized message text" error now only appears for broken `RENDER PRO:` messages.
+
 ## [0.0.3] - 2026-11-24
 
 ### Added

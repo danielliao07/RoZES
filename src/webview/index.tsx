@@ -3,6 +3,7 @@ import { useState, useEffect } from 'preact/hooks';
 import { graphFromJson } from 'chyp2/lib/graph';
 import { elkLayout, type Layout, type Spacing } from '../elkLayout';
 import { DiagramView} from '../diagramView';
+import { setUserRules, type UserRule } from '../style';
 
 
 declare function acquireVsCodeApi(): { postMessage: (msg: unknown) => void };
@@ -18,6 +19,7 @@ type DiagramMessage = {
     lhs: object;
     rhs?: object;  // only for equations
     spacing?: Spacing;
+    styleRules?: UserRule[];
 }
 
 function App() {
@@ -29,6 +31,7 @@ function App() {
         vscode.postMessage({ type: 'ready' });
         const handler = async (event: MessageEvent) => {
             const msg: DiagramMessage = event.data;
+            setUserRules(msg.styleRules ?? []);
             try {
                 setLhs(await elkLayout(graphFromJson(JSON.stringify(msg.lhs)), msg.spacing));
                 setLhsScale(1);

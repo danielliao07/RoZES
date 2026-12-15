@@ -1,0 +1,22 @@
+{
+  "type": "diagram",
+  "diagramtype": "symmetric",
+  "types": ["1"],
+  "data": {
+    "type": "compose",
+    "left": {
+      "type": "compose",
+      "left": {
+        "type": "compose",
+        "left": { "type": "gen", "data": "H", "insize": [0], "outsize": [0] },
+        "right": { "type": "gen", "data": "W", "insize": [0], "outsize": [0, 0] }
+      },
+      "right": {
+        "type": "stack",
+        "top": { "type": "gen", "data": "my_a", "insize": [0], "outsize": [0] },
+        "bottom": { "type": "gen", "data": "my_b", "insize": [0], "outsize": [0] }
+      }
+    },
+    "right": { "type": "gen", "data": "W", "insize": [0, 0], "outsize": [0] }
+  }
+}

@@ -4,8 +4,22 @@ import * as fs from 'fs';
 import { Graph } from 'chyp2/lib/graph';
 import { graphToJson } from './chypRender';
 import { graphFromJsonRobust } from './termParser';
+import { openRuleEditor } from './customRules';
+import { setUserRules, type UserRule } from './style';
 
 let diagramPanel: vscode.WebviewPanel | undefined;
+let lastProblems = '';   // so the same warning isnt shown on every redraw
+
+function postDiagram(data: { lhs: object, rhs?: object }) {
+    const styleRules = vscode.workspace.getConfiguration('rozes.style').get<UserRule[]>('rules', []);
+    // so the webview file has its own error system but it cant display it in vscode as a pop-up, so have to compile twice :( 
+    const problems = setUserRules(styleRules).join('; ');
+    if (problems && problems !== lastProblems) {
+        vscode.window.showWarningMessage(`RoZES ignored some style rules: ${problems}`);
+    }
+    lastProblems = problems;
+    diagramPanel?.webview.postMessage({ ...data, spacing: spacingFromSettings(), styleRules });
+}
 
 export async function activate(context: vscode.ExtensionContext) {
     console.log('RoZES activating');
@@ -48,18 +62,20 @@ export async function activate(context: vscode.ExtensionContext) {
 
 
             const rawText = messageText.trim();
-            const jsonStr = rawText.startsWith("RENDER PRO:") 
+            const isRender = rawText.startsWith("RENDER PRO:");
+            const jsonStr = isRender
                 ? rawText.slice("RENDER PRO:".length).trim()
                 : rawText;
 
-            if (!jsonStr.startsWith("{")) {
-                if (messageText) {
-                    vscode.window.showErrorMessage('Unrecognized message text');
-                };
+            let json:any;
+            try {
+                json = JSON.parse(jsonStr);
+            } catch {
+                if (isRender) {
+                    vscode.window.showErrorMessage('RENDER PRO message is unrecognized JSON');
+                }
                 return;
             }
-
-            const json = JSON.parse(jsonStr);
 
             if (json.type !== "diagram" && json.type !== "equation") {
                 return;
@@ -74,12 +90,13 @@ export async function activate(context: vscode.ExtensionContext) {
                 showDiagram(context, { lhs: graph });
             }
         }),
-        // re-send the current diagram when a RoZES layout setting changes
-        vscode.workspace.onDidChangeConfiguration(e => {
-            if (e.affectsConfiguration('rozes.layout') && loadingGraphData) {
+        // resend the current diagram when a RoZES layout setting changes
+                vscode.workspace.onDidChangeConfiguration(e => {
+            if ((e.affectsConfiguration('rozes.layout') || e.affectsConfiguration('rozes.style')) && loadingGraphData) {
                 postDiagram(loadingGraphData);
             }
-        })
+        }),
+        vscode.commands.registerCommand('rozes.editStyleRules', openRuleEditor)
     );
 }
 
@@ -110,15 +127,13 @@ export const stringOfPpString = (pp: any): string => {
 function spacingFromSettings() {
     const c = vscode.workspace.getConfiguration('rozes.layout');
     return {
-        betweenLayers: c.get<number>('columnGap', 80),
+        betweenLayers: c.get<number>('columnGap', 100),
         nodeNode: c.get<number>('boxGap', 40),
         edgeNode: c.get<number>('wireClearance', 25),
     };
 }
 
-function postDiagram(data: { lhs: object, rhs?: object }) {
-    diagramPanel?.webview.postMessage({ ...data, spacing: spacingFromSettings() });
-}
+
 
 let loadingGraphData: {lhs: object, rhs?: object} | null = null;
 

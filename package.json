@@ -7,7 +7,7 @@
     "url": "https://github.com/danielliao07/RoZES.git"
   },
   "description": "A live ZX-Calculus visualizer using TensorRocq and VyZX integrated with VSRocq",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "engines": {
     "vscode": "^1.116.0"
   },
@@ -19,6 +19,9 @@
   ],
   "main": "./dist/extension.js",
   "contributes": {
+    "commands": [
+      { "command": "rozes.editStyleRules", "title": "RoZES: Edit Style Rules" }
+    ],
     "configuration": {
       "title": "RoZES",
       "properties": {
@@ -39,6 +42,32 @@
           "default": 25,
           "minimum": 0,
           "description": "Clearance between wires and boxes in pixels."
+        },
+        "rozes.style.rules": {
+          "type": "array",
+          "default": [],
+          "markdownDescription": "Custom style rules, checked **before** the built-in ones. Edit them in a table with the command **RoZES: Edit Style Rules**.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label":    { "type": "string", "description": "Regex for the generator label" },
+              "inputs":   { "type": "string", "default": ".*", "description": "Regex for the number of inputs" },
+              "outputs":  { "type": "string", "default": ".*", "description": "Regex for the number of outputs" },
+              "newLabel": { "type": "string", "default": "", "description": "Replacement text. Empty keeps the label" },
+              "shape": {
+                "type": "string",
+                "enum": ["Box", "Square", "Circle", "Triangle", "Cup", "Cap"]
+              },
+              "color": {
+                "anyOf": [
+                  { "type": "string", "enum": ["Black", "Green", "Red", "Blue", "Cyan", "Yellow"] },
+                  { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }
+                ],
+                "description": "A built-in color name, or a hex color like #ffee88"
+              }
+            },
+            "required": ["label", "shape"]
+          }
         }
       }
     }
